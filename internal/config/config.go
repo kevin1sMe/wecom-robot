@@ -56,17 +56,17 @@ func FromEnv() (*Config, error) {
 		ReceiveID:      os.Getenv("WECOM_RECEIVE_ID"),
 		Port:           os.Getenv("PORT"),
 		// Prefer LLM_*, but fall back to EXAMPLE_* for compatibility
-		LLMBaseURL:     firstNonEmpty(os.Getenv("LLM_BASE_URL"), os.Getenv("EXAMPLE_BASE_URL")),
-		LLMAPIKey:      firstNonEmpty(os.Getenv("LLM_API_KEY"), os.Getenv("EXAMPLE_API_KEY")),
-		LLMModel:       firstNonEmpty(os.Getenv("LLM_MODEL"), os.Getenv("EXAMPLE_MODEL_NAME")),
-		MCPHTTPURL:     os.Getenv("MCP_HTTP_URL"),
-		MCPToolName:    os.Getenv("MCP_TOOL_NAME"),
-		MCPAuthToken:   os.Getenv("MCP_AUTH_TOKEN"),
-		ReadwiseToken:  os.Getenv("READWISE_API_TOKEN"),
-		ReaderCacheDir: os.Getenv("READER_CACHE_DIR"),
-		ReaderLogDir:   os.Getenv("READER_LOG_DIR"),
-		RedisAddr:       os.Getenv("REDIS_ADDR"),
-		RedisPrefix:     os.Getenv("REDIS_PREFIX"),
+		LLMBaseURL:           firstNonEmpty(os.Getenv("LLM_BASE_URL"), os.Getenv("EXAMPLE_BASE_URL")),
+		LLMAPIKey:            firstNonEmpty(os.Getenv("LLM_API_KEY"), os.Getenv("EXAMPLE_API_KEY")),
+		LLMModel:             firstNonEmpty(os.Getenv("LLM_MODEL"), os.Getenv("EXAMPLE_MODEL_NAME")),
+		MCPHTTPURL:           os.Getenv("MCP_HTTP_URL"),
+		MCPToolName:          os.Getenv("MCP_TOOL_NAME"),
+		MCPAuthToken:         os.Getenv("MCP_AUTH_TOKEN"),
+		ReadwiseToken:        os.Getenv("READWISE_API_TOKEN"),
+		ReaderCacheDir:       os.Getenv("READER_CACHE_DIR"),
+		ReaderLogDir:         os.Getenv("READER_LOG_DIR"),
+		RedisAddr:            os.Getenv("REDIS_ADDR"),
+		RedisPrefix:          os.Getenv("REDIS_PREFIX"),
 		WeComCorpSecret:      os.Getenv("WECOM_CORP_SECRET"),
 		ReadwiseSaveLocation: os.Getenv("READWISE_SAVE_LOCATION"),
 		APIToken:             os.Getenv("API_TOKEN"),
@@ -81,7 +81,7 @@ func FromEnv() (*Config, error) {
 		cfg.Port = "8080"
 	}
 	if cfg.MCPToolName == "" {
-		cfg.MCPToolName = "http"
+		cfg.MCPToolName = "extract_article_from_url"
 	}
 	if cfg.ReaderCacheDir == "" {
 		cfg.ReaderCacheDir = ".reader-cache"

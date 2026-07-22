@@ -1,6 +1,6 @@
 返回概览
 
-  - 工具 scrape_wechat_article 的 MCP 返回为：content[{ type: 'text', text: <JSON字符串> }]
+  - 工具 extract_article_from_url 的 MCP 返回为：content[{ type: 'text', text: <JSON字符串> }]
   - text 内部是本文档所述的“文章抓取结果 JSON”
   - 成功时不带 isError；异常时返回 isError: true 且 text 为错误信息
   - 同时将相同的 JSON 写入文件 wechat_article_<timestamp>.json（工作目录）

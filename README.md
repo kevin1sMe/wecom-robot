@@ -9,7 +9,7 @@
 - 使用企业微信官方 `wxbizmsgcrypt` 代码处理 URL 验证、消息验签和 AES-256-CBC 解密。
 - `POST /` 会根据消息类型自动回包：事件消息返回明文 `success`，文本消息加密回复 `OK`。
 - 文本消息携带 URL 时异步执行流水线，不阻塞企业微信回调，避免重复重试。
-- 通过 MCP HTTP 工具（默认 `scrape_wechat_article`）统一抓取网页，支持 Bearer 鉴权。
+- 通过 MCP HTTP 工具（默认 `extract_article_from_url`）统一抓取网页，支持 Bearer 鉴权。
 - 采集到的 HTML 交由 LLM（OpenAI 兼容接口）提取结构化 JSON，再写入 Readwise Reader。
 - 提供文件系统或 Redis 缓存，加速重复抓取；可选追踪目录记录流水线每一步的上下文。
 - `POST /url` 表单接口用于本地测试同样的流水线，无需企业微信环境。
@@ -23,7 +23,7 @@ export WECOM_RECEIVE_ID=your_corp_id_or_suite_id
 
 # 流水线依赖：MCP + LLM + Readwise（按需启用）
 export MCP_HTTP_URL=https://your-mcp-endpoint.example/mcp
-export MCP_TOOL_NAME=scrape_wechat_article   # 可选，默认已设
+export MCP_TOOL_NAME=extract_article_from_url   # 可选，默认已设
 export LLM_BASE_URL=https://api.openai.com/v1
 export LLM_API_KEY=sk-your_key
 export LLM_MODEL=gpt-4o-mini
@@ -43,7 +43,7 @@ GOCACHE=$(pwd)/.gocache go run ./cmd/wecom-robot
 
 ### 流水线依赖
 - `MCP_HTTP_URL` – MCP streamable HTTP 端点；流水线必须配置。
-- `MCP_TOOL_NAME` – MCP 工具名称，默认 `scrape_wechat_article`。
+- `MCP_TOOL_NAME` – MCP 工具名称，默认 `extract_article_from_url`。
 - `MCP_AUTH_TOKEN` – 可选 Bearer Token。
 - `LLM_BASE_URL`、`LLM_API_KEY`、`LLM_MODEL` – OpenAI 兼容接口参数，可使用 `EXAMPLE_*` 变量兜底。
 - `LLM_TEMPERATURE` – 可选，解析为 `float64` 后传给模型；留空则使用默认温度。
