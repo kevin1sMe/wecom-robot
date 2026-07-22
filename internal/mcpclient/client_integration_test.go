@@ -14,7 +14,7 @@ import (
 // Usage:
 //
 //	MCP_HTTP_URL=https://wechat-scraper.gameapp.club/mcp \
-//	MCP_TOOL_NAME=http \
+//	MCP_TOOL_NAME=extract_article_from_url \
 //	go test ./internal/mcpclient -tags=integration -run TestFetchURL_WeChat -v -timeout 2m
 func TestFetchURL_WeChat(t *testing.T) {
 	endpoint := os.Getenv("MCP_HTTP_URL")
@@ -23,7 +23,7 @@ func TestFetchURL_WeChat(t *testing.T) {
 	}
 	tool := os.Getenv("MCP_TOOL_NAME")
 	if tool == "" {
-		tool = "scrape_wechat_article"
+		tool = "extract_article_from_url"
 	}
 
 	c := New(endpoint, tool)

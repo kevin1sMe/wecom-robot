@@ -21,7 +21,7 @@ type Page struct {
 	Metadata map[string]any `json:"metadata"` // Extracted metadata (title, author, published_date, etc.)
 }
 
-// Client wraps an MCP HTTP endpoint and tool name (only "scrape_wechat_article" is supported).
+// Client wraps an MCP HTTP endpoint and tool name (only "extract_article_from_url" is supported).
 type Client struct {
 	Endpoint string
 	ToolName string
@@ -32,12 +32,12 @@ type Client struct {
 // New returns a new Client.
 func New(endpoint, toolName string, authToken string) *Client {
 	if toolName == "" {
-		toolName = "scrape_wechat_article"
+		toolName = "extract_article_from_url"
 	}
 	return &Client{Endpoint: endpoint, ToolName: toolName, AuthToken: strings.TrimSpace(authToken)}
 }
 
-// FetchURL invokes the scrape_wechat_article MCP tool and returns HTML and metadata.
+// FetchURL invokes the extract_article_from_url MCP tool and returns HTML and metadata.
 func (c *Client) FetchURL(ctx context.Context, url string) (*Page, error) {
 	if c.Endpoint == "" {
 		return nil, errors.New("empty MCP endpoint")
@@ -70,9 +70,9 @@ func (c *Client) FetchURL(ctx context.Context, url string) (*Page, error) {
 	}
 	defer func() { _ = cli.Close() }()
 
-	// Only support scrape_wechat_article tool
-	if strings.ToLower(c.ToolName) != "scrape_wechat_article" {
-		return nil, fmt.Errorf("unsupported MCP tool: %s (only scrape_wechat_article is supported)", c.ToolName)
+	// Only support extract_article_from_url tool.
+	if c.ToolName != "extract_article_from_url" {
+		return nil, fmt.Errorf("unsupported MCP tool: %s (only extract_article_from_url is supported)", c.ToolName)
 	}
 
 	if _, err := cli.Initialize(ctx, mcp.InitializeRequest{
@@ -85,7 +85,7 @@ func (c *Client) FetchURL(ctx context.Context, url string) (*Page, error) {
 		return nil, fmt.Errorf("mcp initialize: %w", err)
 	}
 
-	// Build arguments for scrape_wechat_article tool (per DOCS.md)
+	// Build arguments for extract_article_from_url tool (per DOCS.md)
 	args := map[string]any{
 		"url":          url,
 		"formats":      []string{"html"},
@@ -104,19 +104,19 @@ func (c *Client) FetchURL(ctx context.Context, url string) (*Page, error) {
 		return nil, fmt.Errorf("mcp call tool: %w", err)
 	}
 
-	// Handle scrape_wechat_article deterministic structure (see DOCS.md)
-	return extractPageFromWechatScraper(url, result)
+	// Handle extract_article_from_url deterministic structure (see DOCS.md)
+	return extractPageFromArticleExtractor(url, result)
 }
 
-// extractPageFromWechatScraper handles the deterministic structure from scrape_wechat_article tool.
+// extractPageFromArticleExtractor handles the deterministic structure from extract_article_from_url tool.
 // Per DOCS.md:
 //
 //	Success: content[{type: 'text', text: <JSON string with {status, url, metadata, html, ...}>}]
 //	Error: content[{type: 'text', text: 'error message'}], isError: true
-func extractPageFromWechatScraper(url string, result *mcp.CallToolResult) (*Page, error) {
+func extractPageFromArticleExtractor(url string, result *mcp.CallToolResult) (*Page, error) {
 	// Check for error response
 	if result.IsError {
-		errMsg := "scrape_wechat_article returned error"
+		errMsg := "extract_article_from_url returned error"
 		if len(result.Content) > 0 {
 			if tc, ok := result.Content[0].(mcp.TextContent); ok && tc.Text != "" {
 				errMsg = tc.Text
@@ -127,7 +127,7 @@ func extractPageFromWechatScraper(url string, result *mcp.CallToolResult) (*Page
 
 	// Extract text content from MCP response
 	if len(result.Content) == 0 {
-		return nil, errors.New("empty content from scrape_wechat_article")
+		return nil, errors.New("empty content from extract_article_from_url")
 	}
 
 	var textContent string
@@ -138,13 +138,13 @@ func extractPageFromWechatScraper(url string, result *mcp.CallToolResult) (*Page
 		}
 	}
 	if textContent == "" {
-		return nil, errors.New("no text content in scrape_wechat_article response")
+		return nil, errors.New("no text content in extract_article_from_url response")
 	}
 
 	// Parse the JSON payload (the inner JSON structure)
 	var payload map[string]any
 	if err := json.Unmarshal([]byte(textContent), &payload); err != nil {
-		return nil, fmt.Errorf("parse scrape_wechat_article JSON: %w", err)
+		return nil, fmt.Errorf("parse extract_article_from_url JSON: %w", err)
 	}
 
 	// Extract HTML from payload
